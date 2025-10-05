@@ -1,0 +1,97 @@
+# Node
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# Dependency lock files (optional to ignore)
+# If you want to commit locks for reproducible installs, remove these lines
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Build outputs
+dist/
+build/
+out/
+
+# Vite / React client
+/client/node_modules/
+/client/dist/
+/client/.vite/
+/client/.cache/
+/client/.turbo/
+
+# Server
+/server/node_modules/
+/server/dist/
+/server/build/
+
+# Environment files
+.env
+.env.*.local
+.env.local
+
+# Coverage
+.nyc_output/
+coverage/
+coverage-*/
+
+# OS files
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+ehthumbs.db
+Thumbs.db
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# TypeScript
+*.tsbuildinfo
+
+# Caches
+.cache/
+.sass-cache/
+.next/
+.parcel-cache/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# JetBrains
+.idea/
+*.iml
+
+# macOS
+.Spotlight-V100
+.Trashes
+
+# Secrets and keys
+*.pem
+*.key
+*.crt
+
+# Docker
+docker-compose.override.yml
+docker-compose.*.yml
+
+# VS Code test storage
+.vscode-test/
