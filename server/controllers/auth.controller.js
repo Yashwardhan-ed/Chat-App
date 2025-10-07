@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
-import User from "../models/User.model";
-import { genSalt } from "bcrypt";
+import User from "../models/User.model.js";
+import { genSalt } from "bcryptjs";
+import generateToken from "../config/token.js";
 
 const signup = async (req, res) => {
     const { username, email, phoneNumber, password } = req.body
@@ -33,7 +34,17 @@ const signup = async (req, res) => {
         if(phoneNumber){
             newUserObject.phoneNumber = phoneNumber
         }
+
         const newUser = await User.create(newUserObject)
+
+        const token = generateToken(user._id)
+        console.log(token)
+
+        req.cookie('token', token, {
+            maxAge : 15 * 24 * 60 * 60 * 1000,
+            httpOnly: true,
+            sameSite: true
+        })
 
         const safeUser = newUser.toObject();
         delete safeUser.password;
@@ -62,6 +73,14 @@ const signin = async (req, res) => {
         if(!isMatch){
             return res.status(401).json({message: "Invalid Password"})
         }
+
+        const token = generateToken(user._id)
+
+        res.cookie('token', token, {
+            httpOnly: true,
+            sameSite: true,
+            maxAge: 15 * 24 * 60 * 60 * 1000
+        })
         
         return res.status(200).json({message: "Login Successful!"})
 

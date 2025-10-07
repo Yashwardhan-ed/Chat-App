@@ -4,4 +4,5 @@ import app from "../index.js"
 
 const userRouter = Router();
 
-app.get()
+
+export default userRouter;

@@ -2,6 +2,9 @@ import mongoose from "mongoose";
 import express from "express"
 import dotenv from "dotenv"
 import connectDB from "./config/db.js"
+import authRouter from "./routes/auth.route.js";
+import cookieParser from "cookie-parser"
+import userRouter from "./routes/User.route.js";
 dotenv.config()
 
 const app = express()
@@ -11,8 +14,11 @@ connectDB();
 
 // middlewares
 app.use(express.json())
+app.use(cookieParser())
 
 // routes
+app.use('/api/auth/', authRouter)
+app.use('/api/user', userRouter)
 
 // basic routes
 app.get('/', (req, res) => {
