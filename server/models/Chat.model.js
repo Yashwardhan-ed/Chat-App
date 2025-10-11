@@ -8,13 +8,13 @@ const chatSchema = new mongoose.Schema({
     }],
     name: {
         type: String, 
-        requried: true
+        required: true
     },
     description: {
         type: String, 
-        required: true
+        required: false
     },
-    groupchat: {
+    groupChat: {
         type: boolean,
         default: false
     },

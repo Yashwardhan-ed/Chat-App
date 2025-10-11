@@ -76,8 +76,7 @@ const getAllConverations = async (req, res) => {
         })
         .populate("sender", "username email phoneNumber")
         .populate("recipient", "username email phoneNumber")
-        
-        
+                
     } catch(error){
         return res.status(500).json({message: "Internal Server Error"})
     }
@@ -87,5 +86,5 @@ const markAsRead = async (req, res) => {
 
 }
 
-const methods = { postMessage, getAllMessages }
+const methods = { postMessage, getAllMessages, getConversation, getAllConverations, markAsRead }
 export default methods;
