@@ -1,11 +1,11 @@
-import MyChats from "./components/MyChats"
+import Home from "./pages/Home"
+import Chat from "./pages/Chat"
 function App() {
 
   return (
-    <>
-      <div className='text-blue-500 underline'>Hello World</div>
-      <MyChats />
-    </>
+    <div className="max-h-screen">
+      <Chat />
+    </div>
   )
 }
 

@@ -1,6 +1,6 @@
-import User from "../models/User.model"
-import Chat from "../models/Chat.model"
-import Message from "../models/Message.model"
+import User from "../models/User.model.js"
+import Chat from "../models/Chat.model.js"
+import Message from "../models/Message.model.js"
 
 
 const postMessage = async (req, res) => {

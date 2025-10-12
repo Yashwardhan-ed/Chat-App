@@ -15,15 +15,17 @@ const chatSchema = new mongoose.Schema({
         required: false
     },
     groupChat: {
-        type: boolean,
+        type: Boolean,
         default: false
     },
-    latestMessage,
+    latestMessage: [],
     groupAdmin : {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"
     }
 }, {timestamps: true})
+
+chatSchema.index({name: 'text'})
 
 const Chat = mongoose.model("Chat", chatSchema)
 
