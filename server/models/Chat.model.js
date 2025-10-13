@@ -18,10 +18,16 @@ const chatSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
-    latestMessage: [],
+    latestMessage: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Message"
+    },
     groupAdmin : {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"
+    },
+    updatedAt: {
+        type: String,
     }
 }, {timestamps: true})
 

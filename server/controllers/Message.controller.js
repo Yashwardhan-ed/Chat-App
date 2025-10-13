@@ -1,9 +1,10 @@
 import User from "../models/User.model.js"
 import Chat from "../models/Chat.model.js"
 import Message from "../models/Message.model.js"
+import app from "../index.js"
 
 
-const postMessage = async (req, res) => {
+const postMessage = async (req, res, next) => {
     const { chatId, senderId, text } = req.body;
     if (!chatId || !senderId || !text) {
         return res.status(400).json({ message: "All fields are required" });
@@ -21,12 +22,11 @@ const postMessage = async (req, res) => {
         await User.populate(savedMessage, { path: "readby", select: "username email phoneNumber" });
         res.status(201).json(savedMessage);
     } catch (error) {
-        console.error("Error saving message:", error);
-        res.status(500).json({ message: "Internal server error" });
+        next(error)
     }
 }
 
-const getAllMessages = async (req, res) => {
+const getAllMessages = async (req, res, next) => {
     const { chatId } = req.params;
     if (!chatId) {
         return res.status(400).json({ message: "Chat ID is requried" });
@@ -38,13 +38,12 @@ const getAllMessages = async (req, res) => {
             .populate("chatroom");
         return res.status(200).json(messages);
     } catch (error) {
-        console.error("Error fetching messages:", error);
-        return res.status(500).json({ message: "Internal server error" });
+        next(error)
     }
 }
 
 // get conversation between two users
-const getConversation = async (req, res) => {
+const getConversation = async (req, res, next) => {
     const { userId } = req.params;
     const { currentUserId } = req.userId;
     if (!userId || !currentUserId) {
@@ -55,36 +54,40 @@ const getConversation = async (req, res) => {
             $or: [{ sender: userId }, { recipient: currentUserId }],
             $or: [{ sender: currentUserId }, { recipient: userId }]
         })
-        .populate("sender", "username email phoneNumber")
-        .populate("recipient", "username email phoneNumber")
-        .sort({ createdAt: 1});
+            .populate("sender", "username email phoneNumber")
+            .populate("recipient", "username email phoneNumber")
+            .sort({ createdAt: 1 });
         return res.status(200).json(messages);
     } catch (error) {
-        console.error("Error fetching conversation: ",  error);
-        return res.status(500).json({ message: "internal server error"})
+        next(error)
     }
 }
 
-const getAllConverations = async (req, res) => {
+const getAllConverations = async (req, res, next) => {
     const { currentUserId } = req.userId;
-    if(!currentUserId){
-        return res.status(400).json({message: "userId required"});
+    if (!currentUserId) {
+        return res.status(400).json({ message: "userId required" });
     }
     try {
         const messages = await Message.find({
-            $or: [{ sender: currentUserId }, { recipient: currentUserId}]
+            $or: [{ sender: currentUserId }, { recipient: currentUserId }]
         })
-        .populate("sender", "username email phoneNumber")
-        .populate("recipient", "username email phoneNumber")
-                
-    } catch(error){
-        return res.status(500).json({message: "Internal Server Error"})
+            .populate("sender", "username email phoneNumber")
+            .populate("recipient", "username email phoneNumber")
+        return res.status(200).json(messages);
+    } catch (error) {
+        next(error)
     }
 }
 
-const markAsRead = async (req, res) => {
+const markAsRead = async (req, res, next) => {
 
 }
+
+app.use((err, req, res, next) => {
+    console.log(err);
+    return res.status(500).json({ message: err.message })
+})
 
 const methods = { postMessage, getAllMessages, getConversation, getAllConverations, markAsRead }
 export default methods;

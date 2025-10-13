@@ -1,8 +1,10 @@
 import Chat from "../models/Chat.model.js";
+import app from "../index.js";
+import User from "../models/User.model.js";
 
 // @desc    create new chat 
 // @route   /api/chat/
-const createChat = async (req, res) => {
+const createChat = async (req, res, next) => {
     const { userId, name } = req.body;
     if (!userId) {
         return res.status(400).json({ message: "userId is required" });
@@ -11,42 +13,79 @@ const createChat = async (req, res) => {
         const newChat = await Chat.create({ users: [userId], name: name || "sender"});
         return res.status(201).json(newChat)
     } catch(error){
-        return res.status(500).json({message: "Internal Server Error"});
+        next(error)
     }
 }
 
 // @desc    create a group chat
 // @route   /api/chat/newgroupchat
-const createGroupChat = async (req, res) => {
+const createGroupChat = async (req, res, next) => {
     const newGroupchat = req.newGroupChat;
     try {
         const groupChat = await Chat.create(newGroupchat);
         return res.status(201).json(groupChat);
     } catch(error){
-        return res.status(500).json({message: "Internal Server Error"})
+        next(error)
     }
 }
 
-// @desc    access a chat
+// @desc    create or fetch one-one chat
 // @route   /api/chat/accesschat
-const accessChat = async (req, res) => {
+const accessChat = async (req, res, next) => {
+    const userId = req.user_id;
+    const currentUserId = req.params.id;
 
+    if(!userId) {
+        return res.status(400).json({message: "userId param not sent"});
+    }
+    let isChat = await Chat.find({
+        $and: [
+            {groupChat: false},
+            { users: { $all: [currentUserId, userId] } }
+        ]
+    })
+
+    if(isChat) {
+        isChat = await User.populate(isChat, {
+            path: "latestMessage.sender",
+            select: "username email"
+        })
+        return res.status(200).json(isChat);
+    } else {
+        var newChatObject = {
+            name: "sender",
+            users: [userId, currentUserId],
+            groupChat: false
+        }
+    }
+
+    try {
+        const newChat = await Chat.create(newChatObject)
+        const fullChat = await Chat.findOne({ _id: newChat._id})
+        .populate("users")
+        .populate("-password")
+        return res.status(201).json(fullChat);
+    } catch(error) {
+        next(error);
+    }
 }
 
 // @desc    fetch all the user chats
 // @route   /api/chat/allchats
-const fetchChats = async (req, res) => {
+const fetchChats = async (req, res, next) => {
     try {
-        const chats = await Chat.find({});
+        const chats = await Chat.find({}).sort({updatedAt : -1})
+        .populate("users")
+        .populate("latestMessage")
         return res.status(200).json(chats);
     } catch(error){
-        return res.status(500).json({message: "Internal Server Error"})
+        next(error)
     }
 }
 
 // @desc    fetch chat by name
 // @route   /api/chat/search/:chatName
-const searchChat = async (req, res) => {
+const searchChat = async (req, res, next) => {
     const searchTerm = req.params.chatName;
     try {
         const chat = await Chat.find(
@@ -57,13 +96,13 @@ const searchChat = async (req, res) => {
         )
         return res.status(200).json(chat)
     } catch(error){
-        return res.status(500).json({message: "Internal Server Error"})
+        next(error)
     }
 }
 
 // @desc    rename the group chat
 // @route   /api/chat/renamegroup
-const renameGroup = async (req, res) => {
+const renameGroup = async (req, res, next) => {
     const { chatId, chatName } = req.body;
     try {
         const updatedChat = await Chat.findByIdAndUpdate(
@@ -73,13 +112,13 @@ const renameGroup = async (req, res) => {
         )
         return res.status(200).json(updatedChat);
     } catch(error){
-        return res.status(500).json({message: "Internal Server Error"})
+        next(error)    
     }
 }
 
 // @desc    add user to group
 // @route   /api/chat/addtogroup
-const addToGroup = async (req, res) => {
+const addToGroup = async (req, res, next) => {
     const { chatId, userId } = req.body;
     try {
         const updatedChat = await Chat.findByIdAndUpdate(
@@ -94,13 +133,31 @@ const addToGroup = async (req, res) => {
         }
         return res.status(200).json({message: "User added to Group"});
     } catch(error){
-        return res.status(500).json({message: "Internal Server Error"})
+        next(error)
+    }
+}
+
+// @desc    validate group chat
+async function validateGroupChat(req, res, next) {
+    const chatId = req.body;
+    try {
+        const chat = await Chat.findById(chatId);
+        if(!chatId) {
+            return res.status(400).json({message: "chatId param not sent"})
+        }
+        const { groupChat } = chat;
+        if(!groupChat) {
+            return res.status(409).json({message: "Not a group chat"})
+        } 
+        next();
+    } catch(error) {
+        next(error);
     }
 }
 
 // @desc    remove a user from a group chat
 // @route   /api/chat/removefromgroup
-const removeFromGroup = async (req, res) => {
+const removeFromGroup = async (req, res, next) => {
     const { chatId, userId } = req.body;
     try {
         const updatedChat = await Chat.findByIdAndUpdate(
@@ -115,9 +172,14 @@ const removeFromGroup = async (req, res) => {
         }
         return res.status(200).json({message: "User removed from Group"});
     } catch(error){
-        return res.status(500).json({message: "Internal Server Error"})
+        next(error)
     }
 }
+
+app.use((err, req, res, next) => {
+    console.log(err);
+    return res.status(500).json({message: err.message})
+})
 
 export default { 
     createChat, 
@@ -138,5 +200,5 @@ export {
     renameGroup,
     addToGroup,
     removeFromGroup,
-    accessChat
+    accessChat,
 };
