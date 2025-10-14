@@ -1,6 +1,7 @@
 import Chat from "../models/Chat.model.js";
 import app from "../index.js";
 import User from "../models/User.model.js";
+import Message from "../models/Message.model.js";
 
 // @desc    create new chat 
 // @route   /api/chat/
@@ -83,12 +84,14 @@ const fetchChats = async (req, res, next) => {
     }
 }
 
-// @desc    fetch chat by name
-// @route   /api/chat/search/:chatName
+// @desc    search within a chat
+// @route   /api/chat/search/:chatId
 const searchChat = async (req, res, next) => {
-    const searchTerm = req.params.chatName;
+    const searchTerm = req.query.searchTerm;
+    const chatId = req.params.chatId;
     try {
-        const chat = await Chat.find(
+        const chat = await Message.find(
+            { chatroom: chatId },
             { $text: { $search: searchTerm} },
             { score: { $meta: 'textScore'} }
         ).sort(

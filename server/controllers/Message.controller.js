@@ -3,11 +3,10 @@ import Chat from "../models/Chat.model.js"
 import Message from "../models/Message.model.js"
 import app from "../index.js"
 
-
-const postMessage = async (req, res, next) => {
+const sendMessage = async (req, res, next) => {
     const { chatId, senderId, text } = req.body;
     if (!chatId || !senderId || !text) {
-        return res.status(400).json({ message: "All fields are required" });
+        return res.status(400).json({ message: "Invalid data passed into request" });
     }
     try {
         const newMessage = new Message({
@@ -42,46 +41,40 @@ const getAllMessages = async (req, res, next) => {
     }
 }
 
-// get conversation between two users
-const getConversation = async (req, res, next) => {
-    const { userId } = req.params;
-    const { currentUserId } = req.userId;
-    if (!userId || !currentUserId) {
-        return res.status(400).json({ message: "All fields are required" });
-    }
+const getMessages = async (req, res, next) => {
+    const chatId = req.params.chatId;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
     try {
-        const messages = await Message.find({
-            $or: [{ sender: userId }, { recipient: currentUserId }],
-            $or: [{ sender: currentUserId }, { recipient: userId }]
-        })
-            .populate("sender", "username email phoneNumber")
-            .populate("recipient", "username email phoneNumber")
-            .sort({ createdAt: 1 });
-        return res.status(200).json(messages);
-    } catch (error) {
-        next(error)
-    }
-}
+        const skip = (page - 1) * limit;
 
-const getAllConverations = async (req, res, next) => {
-    const { currentUserId } = req.userId;
-    if (!currentUserId) {
-        return res.status(400).json({ message: "userId required" });
-    }
-    try {
-        const messages = await Message.find({
-            $or: [{ sender: currentUserId }, { recipient: currentUserId }]
-        })
-            .populate("sender", "username email phoneNumber")
-            .populate("recipient", "username email phoneNumber")
+        const messages = await Message.find( { chatroom: chatId })
+        .populate("sender", "username email")
+        .sort( {createdAt: -1} )
+        .skip(skip)
+        .limit(limit)
+
         return res.status(200).json(messages);
     } catch (error) {
-        next(error)
+        next(error);
     }
 }
 
 const markAsRead = async (req, res, next) => {
-
+    const currentUserId = req.user_id;
+    const chatId = req.params.chatId;
+    try {
+        const message = await Message.updateMany(
+            { chatroom: chatId },
+            { sender: { $ne: currentUserId } },
+            { readby: { $ne: currentUserId } },
+            { $addToSet: { readby: currentUserId } }
+        )
+        res.status(200).json({message: "Message marked as read"});
+        
+    } catch(error) {
+        next(error)
+    }
 }
 
 app.use((err, req, res, next) => {
@@ -89,5 +82,5 @@ app.use((err, req, res, next) => {
     return res.status(500).json({ message: err.message })
 })
 
-const methods = { postMessage, getAllMessages, getConversation, getAllConverations, markAsRead }
+const methods = { sendMessage, getAllMessages, markAsRead, getMessages }
 export default methods;
