@@ -2,18 +2,27 @@ import User from "../models/User.model.js"
 import Chat from "../models/Chat.model.js"
 import Message from "../models/Message.model.js"
 import app from "../index.js"
+import uploadToCloud from "../config/cloudinary.js"
 
 const sendMessage = async (req, res, next) => {
     const { chatId, senderId, text } = req.body;
+    let mediaUrl = null;
+    if(req.file) {
+        mediaUrl = await uploadToCloud(req.file.path);
+    }
     if (!chatId || !senderId || !text) {
         return res.status(400).json({ message: "Invalid data passed into request" });
     }
     try {
         const newMessage = new Message({
             sender: senderId,
-            content: text,
+            text: text,
             chatroom: chatId,
-            readby: senderId
+            readby: senderId,
+            attachment: {
+                url: mediaUrl ? mediaUrl.secure_url : null,
+                filetype: mediaUrl ? req.file.mimetype.split('/')[0] : null
+            }
         });
         const savedMessage = await newMessage.save();
         await savedMessage.populate("sender", "username email phoneNumber");

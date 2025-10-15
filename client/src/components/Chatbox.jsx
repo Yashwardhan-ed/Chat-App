@@ -7,6 +7,20 @@ const mockMessages = [
 ]
 
 function Chatbox() {
+
+  const [messages, setMessages] = React.useState(mockMessages);
+  const [newMessage, setNewMessage] = React.useState("");
+  const handleSendMessage = () => {
+    if(newMessage.trim() === "") return;
+    const message = {
+      id: message.length + 1,
+      from: 'me',
+      text: newMessage,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    }
+    setMessages([...messages, message]);
+    setNewMessage("");
+  }
   return (
     <div className="flex flex-col w-full max-w-full max-h-full bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
       {/* Header */}
@@ -55,8 +69,11 @@ function Chatbox() {
           <input
             className="flex-1 px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-full bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 focus:outline-none"
             placeholder="Type a message"
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
           />
-          <button className="p-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white">
+          <button className="p-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white"
+            onClick={handleSendMessage}>
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 transform rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2z" />
             </svg>

@@ -16,10 +16,21 @@ const messageSchema = new mongoose.Schema({
         ref: "Chat", 
         required: true
     },
-    content: {
-        type: String,
-        enum: ['video', 'image', 'text'],
-        required: true        
+    text: {
+        type: String, 
+        trim: true
+    },
+    // for frontend rendering purpose
+    messageType: {
+        type: String, 
+        enum: ['text', 'mediaUrl'],
+    },
+    attachment: {
+        url: {type: String},
+        filetype: {
+            type: String,
+            enum: ['image', 'video', 'audio', 'document']
+        }    
     },
     readby: [{
         type: mongoose.Schema.Types.ObjectId,
