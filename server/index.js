@@ -6,7 +6,7 @@ import authRouter from "./routes/auth.route.js";
 import cookieParser from "cookie-parser"
 import userRouter from "./routes/User.route.js";
 import chatRouter from "./routes/chat.route.js";
-dotenv.config()
+dotenv.config();
 
 const app = express()
 const PORT = process.env.PORT || 8080;

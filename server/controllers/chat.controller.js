@@ -1,5 +1,5 @@
 import Chat from "../models/Chat.model.js";
-import app from "../index.js";
+// do not import app here to avoid circular dependency with server/index.js
 import User from "../models/User.model.js";
 import Message from "../models/Message.model.js";
 
@@ -179,10 +179,8 @@ const removeFromGroup = async (req, res, next) => {
     }
 }
 
-app.use((err, req, res, next) => {
-    console.log(err);
-    return res.status(500).json({message: err.message})
-})
+// Controller should not register app-level middleware. Error handling is
+// centralized in server/index.js to avoid circular imports.
 
 export default { 
     createChat, 
